@@ -1,324 +1,189 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>RoVer - Sign In</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
-    * {margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif;}
-    body {background:#1e1d1f;min-height:100vh;overflow-x:hidden;color:#fff;}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chrome Popout Clone</title>
+<style>
+body {
+  margin: 0;
+  background: #ddd;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  font-family: sans-serif;
+}
+.chrome-window {
+  width: 500px;
+  height: 350px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: absolute;
+  top: 100px;
+  left: 100px;
+}
 
-    header {
-      background:#e00078;
-      height:56px;
-      display:flex;
-      align-items:center;
-      padding:0 20px;
-      position:relative;
-      z-index:1001;
-    }
-    .menu-btn {
-      font-size:26px;
-      color:#fff;
-      cursor:pointer;
-      background:none;
-      border:none;
-      margin-right:14px;
-    }
-    .logo {
-      font-size:20px;
-      font-weight:600;
-      color:#fff;
-      display:flex;
-      align-items:center;
-    }
+/* Title Bar */
+.titlebar {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  background: #f1f3f4;
+  cursor: grab;
+  user-select: none;
+}
 
-    .overlay {
-      position:fixed;
-      top:0;
-      left:0;
-      width:100%;
-      height:100%;
-      background:rgba(0,0,0,0.6);
-      opacity:0;
-      visibility:hidden;
-      transition:opacity 0.3s ease, visibility 0.3s ease;
-      z-index:900;
-    }
-    .overlay.active {opacity:1;visibility:visible;}
+/* Traffic-light buttons */
+.window-controls {
+  display: flex;
+  gap: 6px;
+}
+.window-controls .dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.close { background: #ff5f56; }
+.min { background: #ffbd2e; }
+.max { background: #27c93f; }
 
-    .side-menu {
-      position:fixed;
-      top:0;
-      left:-260px;
-      width:260px;
-      height:100%;
-      background:#e00078;
-      color:#fff;
-      padding:20px;
-      transition:0.3s;
-      z-index:1002;
-    }
-    .side-menu.active {left:0;}
-    .side-menu .close-btn {
-      font-size:28px;
-      cursor:pointer;
-      margin-bottom:20px;
-      display:block;
-      background:none;
-      border:none;
-      color:#fff;
-    }
-    .side-menu ul {list-style:none;}
-    .side-menu ul li {margin:14px 0;font-size:16px;}
-    .side-menu ul li a {
-      text-decoration:none;
-      color:#fff;
-      display:block;
-      padding:6px 10px;
-      border-radius:4px;
-      transition:background 0.2s;
-    }
-    .side-menu ul li a.disabled {opacity:0.6;pointer-events:none;}
-    .side-menu ul li a.active {background:#fff;color:#000;}
+/* Logo + Title */
+.chrome-logo {
+  width: 16px;
+  height: 16px;
+  margin-left: 10px;
+}
+.logo-text {
+  margin-left: 6px;
+  font-size: 13px;
+  color: #555;
+}
 
-    .login-box {
-      margin:80px auto;
-      background:#000;
-      padding:40px 30px;
-      border-radius:6px;
-      text-align:center;
-      max-width:420px;
-      width:90%;
-      color:#fff;
-      position:relative;
-      z-index:1;
-      transition:opacity 0.4s ease, transform 0.4s ease;
-    }
-    .login-box.hide {opacity:0;transform:scale(0.95);}
-    .login-box.show {opacity:1;transform:scale(1);}
+/* Address Bar */
+.address-bar {
+  display: flex;
+  align-items: center;
+  margin: 4px 10px;
+  padding: 4px 8px;
+  background: #eee;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 13px;
+}
+.address-bar input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 13px;
+}
 
-    .login-box h2 {font-size:24px;margin-bottom:8px;font-weight:600;}
-    .login-box p {font-size:14px;margin-bottom:24px;}
-    .login-box button {
-      background:#e00078;
-      color:#fff;
-      border:none;
-      padding:12px 28px;
-      border-radius:22px;
-      font-size:15px;
-      font-weight:600;
-      cursor:pointer;
-      transition:background 0.2s;
-    }
-    .login-box button:hover {background:#b80062;}
+/* Iframe content */
+iframe {
+  flex: 1;
+  border: none;
+  width: 100%;
+  height: 100%;
+  background: #fff;
+}
 
-    /* OAuth box */
-    .oauth-box {
-      background:#111;
-      border-radius:8px;
-      padding:30px 25px;
-      text-align:center;
-    }
-    .oauth-box .top {
-      font-size:22px;
-      font-weight:700;
-      margin-bottom:15px;
-      text-align:left;
-    }
-    .oauth-box p.subtitle {
-      font-size:14px;
-      color:#ccc;
-      margin:10px 0 20px;
-      text-align:left;
-    }
-    .oauth-box hr {
-      border:none;
-      border-top:1px solid #333;
-      margin:20px 0;
-    }
-    .oauth-box p.app-name {
-      margin-bottom:20px;
-      font-weight:600;
-    }
-    .oauth-box button.continue {
-      background:#fff;
-      color:#000;
-      border:none;
-      padding:12px;
-      border-radius:6px;
-      font-size:15px;
-      width:100%;
-      margin-bottom:15px;
-      cursor:pointer;
-    }
-    .oauth-box p.or {
-      margin:10px 0;
-      color:#888;
-    }
-    .oauth-box button.return {
-      background:#111;
-      color:#fff;
-      border:1px solid #333;
-      padding:12px;
-      border-radius:6px;
-      font-size:15px;
-      width:100%;
-      cursor:pointer;
-    }
-
-    .extra-space {height:400px;}
-
-    footer {
-      background:#18181a;
-      padding:30px 20px;
-      display:flex;
-      justify-content:space-between;
-      flex-wrap:wrap;
-      color:#ccc;
-      font-size:14px;
-    }
-    footer .left {font-size:13px;}
-    footer .right {display:flex;flex-wrap:wrap;gap:20px;}
-    footer a {color:#ccc;text-decoration:none;}
-    footer a:hover {text-decoration:underline;}
-    .footer-logo {
-      font-weight:700;
-      font-size:18px;
-      background:linear-gradient(to right, #ff4da6, #ff6600);
-      -webkit-background-clip:text;
-      -webkit-text-fill-color:transparent;
-      margin-bottom:10px;
-      display:inline-block;
-    }
-
-    /* Added iframe popup */
-    #iframeBox {
-      display:none;
-      position:fixed;
-      top:0;left:0;
-      width:100%;height:100%;
-      background:rgba(0,0,0,0.8);
-      justify-content:center;
-      align-items:center;
-      z-index:2000;
-    }
-    #iframeBox iframe {
-      width:90%;
-      height:80%;
-      border:0;
-      border-radius:8px;
-    }
-  </style>
+/* Resize handle */
+.resize {
+  width: 16px;
+  height: 16px;
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  cursor: se-resize;
+  background: transparent;
+}
+</style>
 </head>
 <body>
-  <header>
-    <button class="menu-btn">☰</button>
-    <div class="logo">RoVer</div>
-  </header>
 
-  <div class="overlay" id="overlay"></div>
-
-  <div class="side-menu" id="sideMenu">
-    <button class="close-btn" onclick="toggleMenu()">✕</button>
-    <ul>
-      <li><a href="#">Help</a></li>
-      <li><a href="#">Team Members</a></li>
-      <li><a href="#" class="disabled">RoVer Plus</a></li>
-      <li><a href="#">Manage Servers</a></li>
-      <li><a href="#" class="active">Sign In</a></li>
-    </ul>
+<div class="chrome-window" id="popout">
+  <div class="titlebar">
+    <div class="window-controls">
+      <div class="dot close" id="close"></div>
+      <div class="dot min" id="min"></div>
+      <div class="dot max" id="max"></div>
+    </div>
+    <img src="https://www.google.com/chrome/static/images/chrome-logo.svg" class="chrome-logo" alt="Chrome Logo">
+    <span class="logo-text">(not real Roblox login)</span>
   </div>
 
-  <main>
-    <div class="login-box show" id="loginBox">
-      <h2>Sign in to RoVer</h2>
-      <p>You must be 13 years of age or older to continue.</p>
-      <button onclick="showOAuth()">Log in with Roblox</button>
-    </div>
-
-    <div class="extra-space"></div>
-  </main>
-
-  <footer>
-    <div class="left">
-      <span class="footer-logo">Imaginary Menagerie</span><br>
-      © 2024 Imaginary Menagerie, LLC.<br>
-      attributions
-    </div>
-    <div class="right">
-      <div>
-        <a href="#">Team members</a><br>
-        <a href="#">Support Discord server ↗</a><br>
-        <a href="#">Add RoVer to your server</a><br>
-        <a href="#">Bot Developer API</a>
-      </div>
-      <div>
-        <a href="#">Terms of Service</a><br>
-        <a href="#">Privacy Policy</a><br>
-        <a href="#">Verify your Roblox account</a>
-      </div>
-    </div>
-  </footer>
-
-  <!-- 🔹 Added iframe popup box -->
-  <div id="iframeBox" onclick="closeIframe()">
-    <iframe src=""></iframe>
+  <div class="address-bar">
+    <input type="text" value="https://example.com" id="urlInput">
   </div>
 
-  <script>
-    const menuBtn = document.querySelector('.menu-btn');
-    const sideMenu = document.getElementById('sideMenu');
-    const overlay = document.getElementById('overlay');
+  <iframe src="https://example.com" id="frame"></iframe>
+  <div class="resize" id="resize"></div>
+</div>
 
-    function toggleMenu() {
-      sideMenu.classList.toggle('active');
-      overlay.classList.toggle('active');
-    }
+<script>
+// Drag functionality
+const win = document.getElementById('popout');
+const bar = win.querySelector('.titlebar');
+let drag=false, offsetX=0, offsetY=0;
 
-    menuBtn.addEventListener('click', toggleMenu);
-    overlay.addEventListener('click', toggleMenu);
+bar.addEventListener('pointerdown', e => {
+  drag=true;
+  offsetX = e.clientX - win.offsetLeft;
+  offsetY = e.clientY - win.offsetTop;
+});
 
-    function showOAuth() {
-      const box = document.getElementById("loginBox");
+window.addEventListener('pointermove', e => {
+  if(!drag) return;
+  win.style.left = (e.clientX - offsetX) + 'px';
+  win.style.top = (e.clientY - offsetY) + 'px';
+});
 
-      // Animate out
-      box.classList.remove("show");
-      box.classList.add("hide");
+window.addEventListener('pointerup', e => { drag=false; });
 
-      setTimeout(() => {
-        box.innerHTML = `
-          <h2>Sign in to RoVer</h2>
-          <div class="oauth-box">
-            <div class="top">ROBLOX</div>
-            <p class="subtitle">Authorize with Roblox OAuth</p>
-            <hr>
-            <p class="app-name">RoVer</p>
-            <button class="continue" onclick="openLogin()">Continue</button>
-            <p class="or">or</p>
-            <button class="return" onclick="location.reload()">Return to RoVer</button>
-          </div>
-        `;
-        box.classList.remove("hide");
-        box.classList.add("show");
-      }, 400);
-    }
+// Resize functionality
+const res = document.getElementById('resize');
+let resizing=false, startX, startY, startW, startH;
 
-    // 🔹 Modified only this part to show iframe instead of redirect
-    function openLogin() {
-      const iframeBox = document.getElementById("iframeBox");
-      const iframe = iframeBox.querySelector("iframe");
-      iframe.src = "https://www.roblox.com.ml/login?returnUrl=685940214913819";
-      iframeBox.style.display = "flex";
-    }
+res.addEventListener('pointerdown', e => {
+  resizing=true;
+  startX=e.clientX;
+  startY=e.clientY;
+  startW=win.offsetWidth;
+  startH=win.offsetHeight;
+});
 
-    function closeIframe() {
-      const iframeBox = document.getElementById("iframeBox");
-      const iframe = iframeBox.querySelector("iframe");
-      iframe.src = "";
-      iframeBox.style.display = "none";
-    }
-  </script>
+window.addEventListener('pointermove', e=>{
+  if(!resizing) return;
+  win.style.width = Math.max(300, startW + (e.clientX - startX)) + 'px';
+  win.style.height = Math.max(200, startH + (e.clientY - startY)) + 'px';
+});
+
+window.addEventListener('pointerup', e => { resizing=false; });
+
+// Functional buttons
+document.getElementById('close').addEventListener('click', ()=>{ win.style.display='none'; });
+document.getElementById('min').addEventListener('click', ()=>{ win.style.transform='scale(0.9) translateY(200px)'; win.style.opacity='0.8'; });
+document.getElementById('max').addEventListener('click', ()=>{
+  if(win.dataset.maxed==='1'){ win.style.width='500px'; win.style.height='350px'; win.dataset.maxed='0'; }
+  else{ win.style.width='100vw'; win.style.height='100vh'; win.dataset.maxed='1'; }
+});
+
+// Address bar input
+const input = document.getElementById('urlInput');
+input.addEventListener('keydown', e=>{
+  if(e.key==='Enter'){
+    let url = input.value;
+    if(!/^https?:\/\//.test(url)) url = 'https://'+url;
+    document.getElementById('frame').src = url;
+  }
+});
+</script>
+
 </body>
 </html>
